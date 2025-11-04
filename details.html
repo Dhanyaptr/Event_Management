@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details Form</title>
+    <link rel="stylesheet" href="details.css">
+    <style>
+        body {
+            background-image: url("image/back.jpeg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .message-box {
+            color: green;
+            font-size: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .message-box.error {
+            color: red;
+        }
+
+        .home-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .home-btn:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Form container -->
+        <div id="formContainer">
+            <h1 style="color: black;">Add Details</h1>
+            <p>Please fill in this form to add the service details.</p>
+            <hr>
+
+            <!-- Form -->
+            <form id="submitForm" enctype="multipart/form-data">
+                <label for="Domain"><b>Domain</b></label>
+                <input type="text" placeholder="Enter Domain" name="domain" id="Domain" required>
+
+                <label for="CompanyName"><b>Company Name</b></label>
+                <input type="text" placeholder="Enter Company Name" name="companyName" id="CompanyName" required>
+
+                <label for="Address"><b>Address</b></label>
+                <input type="text" placeholder="Enter Address" name="address" id="Address" required>
+
+                <label for="StartingPrice"><b>Starting Price</b></label>
+                <input type="text" placeholder="Enter Starting Price" name="startingPrice" id="StartingPrice" required>
+
+                <label for="Contact"><b>Contact</b></label>
+                <input type="text" placeholder="Enter Contact" name="contact" id="Contact" required pattern="^\d{10}$" maxlength="10">
+
+                <label for="ServicesProvided"><b>Services Provided</b></label>
+                <input type="text" placeholder="Enter Services Provided" name="servicesProvided" id="ServicesProvided" required>
+
+                <label for="CompanyImage"><b>Upload Company Image</b></label>
+                <input type="file" name="companyImage" id="CompanyImage" accept="image/*">
+
+                <button type="submit" class="Fill">Submit</button>
+            </form>
+        </div>
+
+        <!-- Success and Error Message Containers -->
+        <div id="successMessage" class="message-box" style="display:none;">Your details are stored successfully.</div>
+        <div id="errorMessage" class="message-box error" style="display:none;">There was an error saving the form data.</div>
+
+        <!-- Go to Home Page Button -->
+        <button id="goHomeBtn" class="home-btn" style="display:none;" onclick="window.location.href='index.html'">Go to Home Page</button>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const submitForm = document.getElementById("submitForm");
+        const formContainer = document.getElementById("formContainer");
+        const successMessage = document.getElementById("successMessage");
+        const errorMessage = document.getElementById("errorMessage");
+        const goHomeBtn = document.getElementById("goHomeBtn");
+
+        // Check if the form has been submitted and the state is saved in the URL hash
+        const urlHash = window.location.hash;
+        if (urlHash === "#submitted-success") {
+            formContainer.style.display = "none"; // Hide the form
+            successMessage.style.display = "block"; // Show success message
+            goHomeBtn.style.display = "block"; // Show the "Go to Home Page" button
+        } else if (urlHash === "#submitted-error") {
+            formContainer.style.display = "none"; // Hide the form
+            errorMessage.style.display = "block"; // Show error message
+            goHomeBtn.style.display = "block"; // Show the "Go to Home Page" button
+        }
+
+        submitForm.addEventListener("submit", async function(event) {
+            event.preventDefault(); // Prevent default form submission behavior (page reload)
+
+            // Hide previous messages
+            successMessage.style.display = "none";
+            errorMessage.style.display = "none";
+            goHomeBtn.style.display = "none"; // Hide the "Go to Home Page" button during form submission
+
+            // Collect form data
+            const formData = new FormData();
+            formData.append('domain', document.getElementById("Domain").value);
+            formData.append('companyName', document.getElementById("CompanyName").value);
+            formData.append('address', document.getElementById("Address").value);
+            formData.append('startingPrice', document.getElementById("StartingPrice").value);
+            formData.append('contact', document.getElementById("Contact").value);
+            formData.append('servicesProvided', document.getElementById("ServicesProvided").value);
+
+            // Check if an image is selected
+            const imageInput = document.getElementById("CompanyImage");
+            if (imageInput.files.length > 0) {
+                formData.append('companyImage', imageInput.files[0]);
+            }
+
+            // Hide the form container immediately after submission
+            formContainer.style.display = "none";
+
+            try {
+                // Send form data to the server
+                const response = await fetch("http://127.0.0.1:8081/submit", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Set the URL hash to show success message
+                    window.location.hash = "#submitted-success";
+                } else {
+                    // Set the URL hash to show error message
+                    window.location.hash = "#submitted-error";
+                }
+
+                // Refresh the page to show the appropriate message after submission
+                location.reload(); // Reload the page
+            } catch (error) {
+                console.error("Error:", error);
+                formContainer.style.display = "none"; // Hide form on error
+                errorMessage.style.display = "block";
+                errorMessage.textContent = "An error occurred. Please try again later.";
+                // Set error hash
+                window.location.hash = "#submitted-error";
+                location.reload(); // Reload the page
+            }
+        });
+    });
+    </script>
+</body>
+</html>

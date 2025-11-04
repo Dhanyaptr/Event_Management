@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Event</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar/main.min.css">
+    <style>
+        #calendar {
+            max-width: 900px;
+            margin: 40px auto;
+        }
+        .booked {
+            background-color: #ffcccc;  /* Red background for booked dates */
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to the Booking Page</h1>
+
+    <!-- FullCalendar Container -->
+    <div id="calendar"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar/main.min.js"></script>
+    <script>
+        // Retrieve booked dates from localStorage
+        let bookedDates = JSON.parse(localStorage.getItem('bookedDates')) || [];
+
+        // Check if the user is logged in by checking localStorage
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            // If not logged in, redirect to login page
+            window.location.href = 'login.html';
+        } else {
+            // Initialize FullCalendar once the page has loaded
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,dayGridWeek,dayGridDay'
+                },
+                events: bookedDates.map(function(date) {
+                    return {
+                        title: 'Booked',
+                        start: date,
+                        allDay: true,
+                        backgroundColor: '#ffcccc', // Red background for booked
+                        borderColor: '#ff6666',
+                    };
+                }),
+                // When a date is clicked
+                dateClick: function(info) {
+                    const clickedDate = info.dateStr;
+
+                    // Check if the date is already booked
+                    if (bookedDates.includes(clickedDate)) {
+                        alert("This date is already booked.");
+                    } else {
+                        // Ask user if they want to book the date
+                        if (confirm("Do you want to book this date: " + clickedDate + "?")) {
+                            // Mark the date as booked
+                            bookedDates.push(clickedDate);
+
+                            // Store the updated booked dates in localStorage
+                            localStorage.setItem('bookedDates', JSON.stringify(bookedDates));
+
+                            // Add a "Booked" event to the calendar
+                            calendar.addEvent({
+                                title: 'Booked',
+                                start: clickedDate,
+                                allDay: true,
+                                backgroundColor: '#ffcccc', // Red background for booked
+                                borderColor: '#ff6666'
+                            });
+
+                            alert("Date " + clickedDate + " is now booked.");
+                        }
+                    }
+                },
+                // Mark all booked dates on the calendar at initialization
+                eventRender: function(info) {
+                    if (bookedDates.includes(info.event.startStr)) {
+                        // Add a class to visually indicate the date is booked
+                        info.el.classList.add('booked');
+                    }
+                }
+            });
+
+            // Render the calendar
+            calendar.render();
+        }
+    </script>
+</body>
+</html>

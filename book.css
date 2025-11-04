@@ -1,0 +1,117 @@
+/* General Styles */
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f4f9;
+    color: #333;
+  }
+  
+  h1 {
+    margin: 20px;
+    font-size: 2rem;
+    text-align: center;
+    color: #555;
+  }
+  
+  /* Calendar Container */
+  #calendar {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 10px;
+    background: #ffffff;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+  }
+  
+  /* FullCalendar Styles */
+  .fc-header-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 6px 6px 0 0;
+  }
+  
+  .fc-header-toolbar h2 {
+    font-size: 1.5rem;
+    color: white;
+  }
+  
+  .fc-button {
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 10px;
+    transition: background-color 0.3s ease;
+  }
+  
+  .fc-button:hover {
+    background-color: #004494;
+  }
+ .fc-button-primary {
+    background-color: #007bff;
+  }
+  
+  .fc-button-primary:hover {
+    background-color: #0056b3;
+  }
+  
+  /* Table and Cell Styling */
+  .fc td, .fc th {
+    border: 1px solid #e6e6e6;
+  }
+  
+  .fc-daygrid-day {
+    transition: background-color 0.2s;
+  }
+  
+  .fc-daygrid-day:hover {
+    background-color: #f0f8ff;
+  }
+  
+  .fc-daygrid-day.fc-day-today {
+    background-color: #d1ecf1 !important;
+    border: 1px solid #bee5eb;
+  }
+  
+  .fc-daygrid-day-number {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #007bff;
+  }
+
+  /* Event Styling */
+  .fc-event {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    font-size: 0.85rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Mobile Responsiveness */
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 1.8rem;
+    }
+  
+    #calendar {
+      width: 95%;
+    }
+  
+    .fc-header-toolbar {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  
+    .fc-button {
+      padding: 5px;
+      font-size: 0.85rem;
+    }
+  }

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff;
+            overflow: hidden;
+            background-image: url("image/back.jpeg");
+            background-size: cover;
+        }
+        .login-form {
+            width: 350px;
+            padding: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        .login-form h2 {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .form-group input[type="email"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        .form-group button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .form-group button:hover {
+            background-color: #45a049;
+        }
+        .form-group .link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .form-group .link a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+        .form-group .link a:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: -15px;
+        }
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .loading-spinner img {
+            width: 40px;
+            height: 40px;
+        }
+
+        /* Background blur effect */
+        .blurred-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+            backdrop-filter: blur(5px);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Blur -->
+    <div class="blurred-background" id="blurredBackground"></div>
+    
+    <div class="login-form">
+        <h2>Login to Your Account</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                <div id="emailError" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <div id="passwordError" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <button type="submit" id="loginButton">Login</button>
+            </div>
+            <div class="loading-spinner" id="loadingSpinner">
+                <img src="https://i.imgur.com/llF5iyg.gif" alt="Loading...">
+            </div>
+            <div class="form-group link">
+                Don't have an account? <a href="signup.html">Sign up here</a> <!-- Updated link -->
+            </div>
+            <div class="form-group link">
+                <a href="forgotPassword.html">Forgot Password?</a> <!-- Added forgot password link -->
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginButton = document.getElementById('loginButton');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const blurredBackground = document.getElementById('blurredBackground');
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent form from submitting normally
+        
+            // Clear previous error messages
+            emailError.textContent = '';
+            passwordError.textContent = '';
+        
+            const email = emailInput.value;
+            const password = passwordInput.value;
+        
+            // Basic validation
+            let valid = true;
+            if (!email || !/\S+@\S+\.\S+/.test(email)) {
+                emailError.textContent = 'Please enter a valid email.';
+                valid = false;
+            }
+        
+            if (!password || password.length < 6) {
+                passwordError.textContent = 'Password must be at least 6 characters.';
+                valid = false;
+            }
+        
+            if (!valid) return; // If validation fails, don't send request
+        
+            try {
+                // Show loading spinner, disable the login button, and blur the background
+                loadingSpinner.style.display = 'block';
+                loginButton.disabled = true;
+                blurredBackground.style.display = 'block'; // Show the blur effect
+        
+                // Send login request to backend using fetch
+                const response = await fetch('http://localhost:8081/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }) // Send email and password in the request body
+                });
+        
+                const result = await response.json(); // Parse JSON response from backend
+        
+                if (response.ok) {  // If login is successful
+                    alert(result.message);  // Show success message
+                    
+                    // Store login status in localStorage
+                    localStorage.setItem('isLoggedIn', 'true');
+        
+                    // Redirect to book.html (calendar page) after login
+                    window.location.href = 'book.html';
+                } else {
+                    alert(result.message);  // Show error message
+                    passwordError.textContent = result.message || "Login failed. Please try again.";
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                alert('There was an error processing your login request.');
+            } finally {
+                // Hide loading spinner, enable the login button, and remove the blur effect
+                loadingSpinner.style.display = 'none';
+                loginButton.disabled = false;
+                blurredBackground.style.display = 'none';
+            }
+        });
+    </script>
+    
+    
+</body>
+</html>

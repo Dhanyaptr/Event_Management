@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top bar and navigation links -->
+    <div class="top-bar">
+        <div class="website-name">
+            <img src="logoo.jpeg" alt="Uthsav Logo">
+        </div>
+                <div class="nav-links">
+            <a href="login.html">Login</a>
+            <a href="signup.html">Sign Up</a>
+            <a href="details.html">Add Details</a>
+        </div>
+    </div>
+
+    <header>
+        <h1>All-in-One Collaborative Solution</h1>
+        <p>Streamline your events with our all-in-one solution, where planning meets perfection.</p>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by domain" list="collaborators">
+            <datalist id="collaborators">
+                <option value="Caterers">
+                <option value="Makeup Artists">
+                <option value="Photographers">
+                <option value="Venue">
+                <option value="Decorators">
+                <option value="DJ Team">
+                <option value="Bakers">
+                <option value="Mehendi Artists">
+                <option value="Graphic Designers">
+            </datalist>
+            <button id="searchButton">Search</button>
+        </div>
+    </header>
+
+    <!-- Main Content Section -->
+    <!-- Main Content Section -->
+<div id="mainContent">
+    <div class="tools-section">
+        <div class="tool" style="background-image: url(image/cat.png);" onclick="searchCompaniesByDomain('Caterers')">
+            <h3>Caterers</h3>
+        </div>
+        <div class="tool" style="background-image: url(image/bride.jpg);" onclick="searchCompaniesByDomain('Makeup Artists')">
+            <h3>Makeup Artists</h3>
+        </div>
+        <div class="tool" style="background-image: url(image/photography.jpg);" onclick="searchCompaniesByDomain('Photographers')">
+            <h3>Photographer</h3>
+        </div>
+        <div class="tool" style="background-image: url(image/venue.jpeg);" onclick="searchCompaniesByDomain('Venue')">
+            <h3>Venues</h3>
+        </div>
+    </div>
+
+    <div class="assets-section">
+        <h2>More to Explore</h2>
+        <div class="assets">
+            <div class="asset" onclick="searchCompaniesByDomain('Decorators')">Decorators</div>
+            <div class="asset" onclick="searchCompaniesByDomain('DJ Team')">DJ Team</div>
+            <div class="asset" onclick="searchCompaniesByDomain('Bakers')">Bakers</div>
+            <div class="asset" onclick="searchCompaniesByDomain('Mehendi Artist')">Mehendi Artist</div>
+            <div class="asset" onclick="searchCompaniesByDomain('Graphic Designers')">Graphic Designer</div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="main-container">
+        <!-- Remove or hide this entire section -->
+        <h2 style="margin-bottom: 1.25rem;">Features</h2>
+        <div class="features">
+            <div class="item">
+                <h3>All-in-One Solution</h3>
+                <p>Streamline your event planning with catering, decoration, and venue selection in one place.</p>
+            </div>
+            <div class="item">
+                <h3>Booking</h3>
+                <p>Book services quickly and easily with a few clicks. See real-time availability of collaborators, so you can plan without any delays.</p>
+            </div>
+            <div class="item">
+                <h3>Quality Assurance</h3>
+                <p>Work with verified and reviewed collaborators to ensure high standards.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Results will be displayed here -->
+    <div id="companyList"></div>
+
+    <!-- Loading message -->
+    <div id="loadingMessage" style="display: none;">Loading...</div>
+
+    <!-- Reset button to show original content again -->
+    <button id="resetButton" style="display: none;">Back to Main Page</button>
+
+    <footer>
+        <p class="rights">abc@gmail.com | Puttur | 1234567890</p>
+    </footer>
+
+    <script>
+        const searchCompaniesByDomain = async (domain = null) => {
+    // If no domain is provided, get the domain from the input field
+    if (!domain) {
+        domain = document.getElementById('searchInput').value.trim(); // Get the domain entered by the user
+    }
+
+    // Make sure the domain input is not empty
+    if (!domain) {
+        alert('Please enter a domain to search.');
+        return;
+    }
+
+    // Show the loading message before the request
+    document.getElementById('loadingMessage').style.display = 'block';
+    document.getElementById('companyList').innerHTML = ''; // Clear previous results
+
+    // Hide the main content and show the results section
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('resetButton').style.display = 'block';
+
+    try {
+        // Send the domain to the backend API
+        const response = await fetch(`http://127.0.0.1:8081/api/companies/domain/${domain}`);
+
+        // Check if the response is OK (200)
+        if (!response.ok) {
+            throw new Error('Network response was not ok.');
+        }
+
+        const data = await response.json();
+        console.log(data);  // Debugging: check the response data
+
+        // Check if the response contains companies
+        if (Array.isArray(data) && data.length > 0) {
+            displayCompanies(data);
+        } else {
+            alert('No companies found for this domain.');
+            document.getElementById('companyList').innerHTML = '<p>No verified companies found for this domain.</p>';
+        }
+
+    } catch (error) {
+        console.error('Error searching companies by domain:', error);
+        alert('There was an error searching for companies. Please try again later.');
+    } finally {
+        // Hide the loading message after the request is complete
+        document.getElementById('loadingMessage').style.display = 'none';
+    }
+};
+
+
+        // Function to render the company list
+        const displayCompanies = (companies) => {
+            const companyListDiv = document.getElementById('companyList');
+            companyListDiv.innerHTML = '';  // Clear previous results
+
+            if (!companies || companies.length === 0) {
+                companyListDiv.innerHTML = '<p>No companies available to display.</p>';
+                return;
+            }
+
+            companies.forEach(company => {
+                const companyDiv = document.createElement('div');
+                companyDiv.classList.add('company');
+                companyDiv.innerHTML = `
+                    <div class="company-card">
+                        <div class="info">
+                            <h2>${company.companyName}</h2>
+                            <p><strong>Address:</strong> ${company.address || 'N/A'}</p>
+                            <p><strong>Contact:</strong> ${company.contact || 'N/A'}</p>
+                            <p><strong>Services:</strong> ${company.servicesProvided || 'N/A'}</p>
+                            <p><strong>Starting Price:</strong> ${company.startingPrice || 'N/A'}</p>
+                            <button class="book-now-button" onclick="window.location.href='login.html'">Book Now</button>
+                            <button class="feedback-button" onclick="giveFeedback('${company.companyName}')">Feedback</button>
+                        </div>
+                        <div class="image-container">
+                            <div class="image-box">
+                        <img src="${company.imagePath}" alt="Image for ${company.companyName}" class="company-image" />
+                            </div>
+                        </div>
+                        <!-- Feedback Modal (hidden initially) -->
+                        <div class="feedback-modal" id="feedbackModal-${company.companyName}" style="display:none;">
+                            <textarea id="feedbackText-${company.companyName}" placeholder="Write your feedback here..."></textarea>
+                            <button onclick="postFeedback('${company.companyName}')">Post Feedback</button>
+                            <button onclick="closeFeedbackModal('${company.companyName}')">Cancel</button>
+                                <div id="existingFeedback-${company.companyName}" class="existing-feedback"></div>
+
+                        </div>
+                        <div class="feedback-display" id="feedbackDisplay-${company.companyName}">
+                            <!-- Posted feedback will appear here -->
+                        </div>
+                    </div>
+                `;
+                
+                companyListDiv.appendChild(companyDiv);
+            });
+        };
+
+// Function to show the feedback modal
+const giveFeedback = (companyName) => {
+    const modal = document.getElementById(`feedbackModal-${companyName}`);
+    modal.style.display = 'block';  // Show the feedback modal
+
+    // Load existing feedback from localStorage if available
+    loadFeedback(companyName);
+};
+
+// Function to post feedback
+const postFeedback = (companyName) => {
+    const feedbackText = document.getElementById(`feedbackText-${companyName}`).value.trim();
+    
+    if (!feedbackText) {
+        alert('Please write your feedback before posting.');
+        return;
+    }
+
+    // Display the feedback below the Cancel button in a box format
+    const feedbackDisplay = document.getElementById(`existingFeedback-${companyName}`);
+    const feedbackElement = document.createElement('div');
+    feedbackElement.classList.add('feedback-box');  // Add class to style as a box
+    feedbackElement.textContent = feedbackText;
+
+    // Add "X" mark for deleting feedback
+    const deleteX = document.createElement('span');
+    deleteX.classList.add('delete-x');
+    deleteX.textContent = 'X';
+    deleteX.onclick = () => deleteFeedback(companyName, feedbackText, feedbackElement);  // Bind the delete function
+
+    feedbackElement.appendChild(deleteX);  // Add the "X" mark to the feedback box
+    feedbackDisplay.appendChild(feedbackElement);
+
+    // Save feedback to localStorage
+    saveFeedback(companyName, feedbackText);
+
+    // Clear the textarea and close the modal
+    document.getElementById(`feedbackText-${companyName}`).value = '';
+    closeFeedbackModal(companyName);
+};
+
+// Function to close the feedback modal
+const closeFeedbackModal = (companyName) => {
+    const modal = document.getElementById(`feedbackModal-${companyName}`);
+    modal.style.display = 'none';  // Hide the feedback modal
+};
+
+// Function to save feedback to localStorage
+const saveFeedback = (companyName, feedbackText) => {
+    let existingFeedback = JSON.parse(localStorage.getItem('feedback')) || {};
+    
+    // Save the new feedback for the specific company
+    if (!existingFeedback[companyName]) {
+        existingFeedback[companyName] = [];
+    }
+    existingFeedback[companyName].push(feedbackText);
+
+    // Save the updated feedback object to localStorage
+    localStorage.setItem('feedback', JSON.stringify(existingFeedback));
+};
+
+// Function to load feedback from localStorage
+const loadFeedback = (companyName) => {
+    let existingFeedback = JSON.parse(localStorage.getItem('feedback')) || {};
+
+    if (existingFeedback[companyName]) {
+        const feedbackDisplay = document.getElementById(`existingFeedback-${companyName}`);
+        feedbackDisplay.innerHTML = ''; // Clear previous feedback
+        existingFeedback[companyName].forEach(feedback => {
+            const feedbackElement = document.createElement('div');
+            feedbackElement.classList.add('feedback-box');  // Add class to style as a box
+            feedbackElement.textContent = feedback;
+
+            // Add "X" mark for deleting feedback
+            const deleteX = document.createElement('span');
+            deleteX.classList.add('delete-x');
+            deleteX.textContent = 'X';
+            deleteX.onclick = () => deleteFeedback(companyName, feedback, feedbackElement);  // Bind the delete function
+
+            feedbackElement.appendChild(deleteX);  // Add the "X" mark to the feedback box
+            feedbackDisplay.appendChild(feedbackElement);
+        });
+    }
+};
+
+// Function to delete feedback
+const deleteFeedback = (companyName, feedbackText, feedbackElement) => {
+    // Get current feedback from localStorage
+    let existingFeedback = JSON.parse(localStorage.getItem('feedback')) || {};
+    
+    // Remove the feedback from the array
+    if (existingFeedback[companyName]) {
+        existingFeedback[companyName] = existingFeedback[companyName].filter(feedback => feedback !== feedbackText);
+        
+        // Update the localStorage after deletion
+        localStorage.setItem('feedback', JSON.stringify(existingFeedback));
+    }
+
+    // Remove the feedback element from the DOM
+    feedbackElement.remove();
+};
+
+
+
+        // Function to handle the "Book Now" button click
+        const bookNow = (companyName) => {
+            alert(`You have chosen to book ${companyName}. Proceed to booking page or contact the company directly.`);
+        };
+
+        // Attach event listener to the search button
+        document.getElementById('searchButton').addEventListener('click', searchCompaniesByDomain);
+
+        // Trigger search when user presses Enter
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchCompaniesByDomain();
+            }
+        });
+
+        // Reset the page to show the original content again
+        document.getElementById('resetButton').addEventListener('click', () => {
+            document.getElementById('mainContent').style.display = 'block';  // Show the main content
+            document.getElementById('companyList').innerHTML = '';  // Clear the results
+            document.getElementById('resetButton').style.display = 'none';  // Hide reset button
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+
+
